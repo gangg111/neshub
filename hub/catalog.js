@@ -2,6 +2,12 @@
    publisher, description, controls, tags, mods). Text only; the pictures are made on the
    phone from the player's own dump (ArtGen.kt with hub/art.json). */
 window.NESHUB_CATALOG = {
+  adventureisland: { title: "Adventure Island", year: 1988, by: "Hudson Soft", shell: "#e8c21c", labelBg: "#00268e",
+    desc: { pl: "Mistrz Higgins płynie na wyspę, by uratować porwaną księżniczkę Tinę. Osiem obszarów po cztery rundy: lasy, plaże, jaskinie i wulkany. Energia cały czas spada, więc trzeba w biegu zbierać owoce, a topór, deskorolka i wróżka pomagają przetrwać.",
+            en: "Master Higgins sails to the island to rescue Princess Tina, who has been kidnapped. Eight areas of four rounds each: forests, beaches, caves and volcanoes. Energy keeps draining, so you grab fruit on the run, and the axe, the skateboard and the fairy help you survive." },
+    controls: { pl: "Krzyżak ruch, A skok (dłużej trzymany i w biegu skacze dalej), B rzut toporem, przytrzymaj B, by biec. START pauza.",
+                en: "D-pad moves, A jumps (holding it and running make longer jumps), B throws the axe, hold B to run. START pauses." },
+    tags: ["noSlowdown"], mods: ["lives", "invincible", "infiniteLives", "infiniteEnergy"] },
   boatduel: { title: "Eliminator Boat Duel", year: 1991, by: "Electro Brain", shell: "#7a2fd0", labelBg: "#101010",
     desc: { pl: "Wyścigi łodzi motorowych jeden na jednego: bagna, rzeki i kanały, a na koniec mistrz świata Disaster Don. Za wygrane i ratowanie rozbitków są pieniądze, które w suchym doku idą na naprawy, mocniejszy silnik, turbo, kadłub i sterowanie.",
             en: "One-on-one powerboat races through swamps, rivers and canals, all the way up to the world champion, Disaster Don. Wins and rescued castaways bring money, which the drydock turns into repairs, a stronger engine, turbo, hull and steering." },
