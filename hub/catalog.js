@@ -2,6 +2,12 @@
    publisher, description, controls, tags, mods). Text only; the pictures are made on the
    phone from the player's own dump (ArtGen.kt with hub/art.json). */
 window.NESHUB_CATALOG = {
+  boatduel: { title: "Eliminator Boat Duel", year: 1991, by: "Electro Brain", shell: "#7a2fd0", labelBg: "#101010",
+    desc: { pl: "Wyścigi łodzi motorowych jeden na jednego: bagna, rzeki i kanały, a na koniec mistrz świata Disaster Don. Za wygrane i ratowanie rozbitków są pieniądze, które w suchym doku idą na naprawy, mocniejszy silnik, turbo, kadłub i sterowanie.",
+            en: "One-on-one powerboat races through swamps, rivers and canals, all the way up to the world champion, Disaster Don. Wins and rescued castaways bring money, which the drydock turns into repairs, a stronger engine, turbo, hull and steering." },
+    controls: { pl: "A gaz (nie przed sygnałem startu: falstart to 2000 $ kary), B nitro, krzyżak skręca. W suchym doku krzyżak wybiera część, A kupuje, flaga startuje wyścig. Na ekranie tytułowym SELECT wybiera trudność albo grę we dwóch. START pauza.",
+                en: "A is the throttle (not before the start signal: a false start costs a $2,000 fine), B fires a nitro, the d-pad steers. In the drydock the d-pad picks a part, A buys it, the flag starts the race. On the title screen SELECT picks the difficulty or two players. START pauses." },
+    tags: ["twoPlayers", "noSlowdown"], mods: ["money", "maxUpgrades", "infiniteNitro", "noDamage"] },
   chipndale: { title: "Chip 'n Dale Rescue Rangers", year: 1990, by: "Capcom", shell: "#2f6db5",
     desc: { pl: "Chip i Dale ruszają na pomoc kotce Mandy, a trop prowadzi do Grubego Kota. Wiewiórki podnoszą skrzynki, jabłka i kule i rzucają nimi we wrogów. We dwóch można rzucać też sobą nawzajem.",
             en: "Chip and Dale set out to find Mandy's lost kitten, and the trail leads to Fat Cat. The chipmunks pick up crates, apples and balls and throw them at enemies. With two players they can even throw each other." },
