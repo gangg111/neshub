@@ -13,3 +13,9 @@ body_top, body_bottom, cap, handle, controller, door).
    - turn: `fr 60 40 -25.2,...,-1.8 closed` (14 steps of 1.8), profile: `fi 100 100 -27 closed`
 3. `python3 insert.py` from the repository root puts them into `hub/menu.html`
    (written for the menu of 2.26.0), then `tools/hub_assets.py`.
+
+## The cabinet of "All games"
+
+`blender -b --factory-startup -P cabinet.py -- cab.png 100 44` (about 3 minutes; procedural wood,
+no outside files), then `python3 insert_cabinet.py cab.png` from the repository root (written for
+the menu of 2.27.3) cuts it into the top board, two shelves and the foot.
