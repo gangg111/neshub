@@ -932,34 +932,49 @@ function shelved() {
   $("console").classList.remove("on", "shake", "open", "closing", "flying"); turnTo(0, 620); startMusic();
 }
 // Back from a game: the cartridge is pulled out of the slot, the door closes, it flies to the shelf.
+// It runs on the frames that are really drawn, not on the clock: the game is still closing when
+// the shelf comes back, and that stall used to swallow the whole movement.
 function eject() {
   busy = true;
-  const el = carts[sel], con = $("console"), { fly, tx, s1, yHover, yEdge, yIn } = flight(el);
+  const el = carts[sel], con = $("console");
   el.classList.remove("bob"); con.classList.remove("shake"); con.classList.add("open");
-  const at = y => `translate(${tx}px, ${y}px) scale(${s1})`;
-  const T = 3050, PULL = 300, OUT = 1070, UP = 1770, FLY = 2070;   // ms: grip, bottom leaves the slot, clear of the door, door shut
-  fly.animate([
-    { transform: at(yIn) }, { transform: at(yIn), offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
-    { transform: at(yEdge), offset: OUT / T, easing: "cubic-bezier(.35,.22,.4,1)" },
-    { transform: at(yHover), offset: UP / T }, { transform: at(yHover), offset: FLY / T, easing: "cubic-bezier(.3,0,.2,1)" },
-    { transform: "translate(0,0) scale(1)" },
-  ], { duration: T, fill: "forwards" });
-  fly.animate([
-    { clipPath: "inset(0 0 21% 0)" }, { clipPath: "inset(0 0 21% 0)", offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
-    { clipPath: "inset(0 0 0 0)", offset: OUT / T }, { clipPath: "inset(0 0 0 0)" },
-  ], { duration: T, fill: "forwards" });
-  const timers = [
+  const T = 2485, PULL = 300, OUT = 890, UP = 1430, FLY = 1730;   // ms: grip, bottom leaves the slot, clear of the door, door shut
+  let fly = null, anims = [], t = 0, last = 0, raf = 0;
+  const seek = () => anims.forEach(a => { a.currentTime = t; });
+  const place = () => {                              // again after a change of the window's size
+    if (fly) fly.remove();
+    const f = flight(el), at = y => `translate(${f.tx}px, ${y}px) scale(${f.s1})`;
+    fly = f.fly;
+    anims = [fly.animate([
+      { transform: at(f.yIn) }, { transform: at(f.yIn), offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
+      { transform: at(f.yEdge), offset: OUT / T, easing: "cubic-bezier(.35,.22,.4,1)" },
+      { transform: at(f.yHover), offset: UP / T }, { transform: at(f.yHover), offset: FLY / T, easing: "cubic-bezier(.3,0,.2,1)" },
+      { transform: "translate(0,0) scale(1)" },
+    ], { duration: T, fill: "forwards" }), fly.animate([
+      { clipPath: "inset(0 0 21% 0)" }, { clipPath: "inset(0 0 21% 0)", offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
+      { clipPath: "inset(0 0 0 0)", offset: OUT / T }, { clipPath: "inset(0 0 0 0)" },
+    ], { duration: T, fill: "forwards" })];
+    anims.forEach(a => a.pause()); seek();
+  };
+  const steps = [
     [120, () => con.classList.remove("on")],
     [OUT - 530, sfx.pull],                           // the insert sound backwards: its thump falls on OUT
     [UP, () => { con.classList.add("closing"); sfx.shut(); }],
     [FLY, () => { con.classList.remove("open", "closing"); turnTo(0, 620); }],
     [T, () => eject.end()],
-  ].map(([ms, f]) => setTimeout(f, ms));
-  eject.t0 = performance.now();
+  ];
+  const tick = now => {
+    raf = requestAnimationFrame(tick);
+    t += last ? Math.min(now - last, 50) : 0; last = now;
+    seek();
+    while (steps.length && steps[0][0] <= t) steps.shift()[1]();
+  };
+  eject.place = place;
   eject.end = () => {
-    eject.end = null; timers.forEach(clearTimeout);
+    eject.end = null; cancelAnimationFrame(raf);
     fly.remove(); el.style.visibility = ""; el.classList.add("bob"); shelved();
   };
+  place(); raf = requestAnimationFrame(tick);
 }
 // The app calls this when the player comes back from a game.
 window.nesHubReturn = backToShelf;
@@ -1205,8 +1220,7 @@ function pollPad() {
 requestAnimationFrame(pollPad);
 addEventListener("resize", () => {
   if (screen === "shelf") layout();
-  // the screen may still be turning back from the game: start over in the new layout
-  if (eject.end) { const early = performance.now() - eject.t0 < 700; eject.end(); if (early) { stopMusic(); cancelAnimationFrame(turn.raf); drawTurn(TURN.length); eject(); } }
+  if (eject.end) eject.place();
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopMusic(); else if (screen === "shelf") startMusic(); });
 </script>
