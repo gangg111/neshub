@@ -937,7 +937,7 @@ function eject() {
   const el = carts[sel], con = $("console"), { fly, tx, s1, yHover, yEdge, yIn } = flight(el);
   el.classList.remove("bob"); con.classList.remove("shake"); con.classList.add("open");
   const at = y => `translate(${tx}px, ${y}px) scale(${s1})`;
-  const T = 2350, PULL = 300, OUT = 850, UP = 1350, FLY = 1650;   // ms: grip, bottom leaves the slot, clear of the door, door shut
+  const T = 3050, PULL = 300, OUT = 1070, UP = 1770, FLY = 2070;   // ms: grip, bottom leaves the slot, clear of the door, door shut
   fly.animate([
     { transform: at(yIn) }, { transform: at(yIn), offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
     { transform: at(yEdge), offset: OUT / T, easing: "cubic-bezier(.35,.22,.4,1)" },
@@ -950,7 +950,7 @@ function eject() {
   ], { duration: T, fill: "forwards" });
   const timers = [
     [120, () => con.classList.remove("on")],
-    [PULL + 20, sfx.pull],                           // the insert sound backwards: its thump falls on OUT
+    [OUT - 530, sfx.pull],                           // the insert sound backwards: its thump falls on OUT
     [UP, () => { con.classList.add("closing"); sfx.shut(); }],
     [FLY, () => { con.classList.remove("open", "closing"); turnTo(0, 620); }],
     [T, () => eject.end()],
