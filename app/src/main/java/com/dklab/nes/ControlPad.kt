@@ -240,6 +240,11 @@ object PadGeometry {
         val dpad = dpadMask(x - l.dpadCx, y - l.dpadCy, l.dpadHitRadius, l.dpadDeadZone)
         if (dpad != 0) return dpad
 
+        // The narrow gap between the two drawn circles, as tall as their plate: one finger
+        // there presses A and B together.
+        val gap = abs(l.aCx - l.bCx) / 2 - l.faceRadius
+        if (abs(x - (l.aCx + l.bCx) / 2) <= gap && abs(y - l.aCy) <= l.faceRadius * 1.97f) return GbButtons.A or GbButtons.B
+
         val da = hypot(x - l.aCx, y - l.aCy)
         val db = hypot(x - l.bCx, y - l.bCy)
         val aHit = da <= l.faceHitRadius

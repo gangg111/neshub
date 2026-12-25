@@ -122,6 +122,18 @@ fun main() {
     )
     check("empty middle of the view", PadGeometry.maskAt(l, w / 2f, h * 0.3f), 0)
 
+    // ---- 3b. The gap between B and A: both at once ------------------------------
+    println("\n3b) One finger between B and A presses both, the circles stay single")
+    val mid = (l.aCx + l.bCx) / 2
+    val ab = GbButtons.A or GbButtons.B
+    check("gap, middle", PadGeometry.maskAt(l, mid, l.aCy), ab)
+    check("gap, top of the plate", PadGeometry.maskAt(l, mid, l.aCy - l.faceRadius * 1.5f), ab)
+    check("gap, bottom of the plate", PadGeometry.maskAt(l, mid, l.aCy + l.faceRadius * 1.9f), ab)
+    check("inner edge of the A circle", PadGeometry.maskAt(l, l.aCx - l.faceRadius * 0.98f, l.aCy), GbButtons.A)
+    check("inner edge of the B circle", PadGeometry.maskAt(l, l.bCx + l.faceRadius * 0.98f, l.bCy), GbButtons.B)
+    check("A centre", PadGeometry.maskAt(l, l.aCx, l.aCy), GbButtons.A)
+    check("B centre", PadGeometry.maskAt(l, l.bCx, l.bCy), GbButtons.B)
+
     // ---- 4. Generous hit area: art edge vs hit edge ----------------------------
     println("\n4) Hit areas are bigger than the drawn art")
     check(
