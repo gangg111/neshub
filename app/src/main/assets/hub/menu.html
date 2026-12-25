@@ -310,7 +310,9 @@ body {
 #flap image { opacity: 0; }   /* the door swings back onto the housing, one picture at a time (the grille's gaps are see-through, so they must not pile up) */
 .console-wrap.open #flap image { animation: door 45ms calc(var(--k) * 45ms) linear; }
 .console-wrap.open #flap image:last-child { animation-fill-mode: forwards; }
+.console-wrap.open.closing #flap image { animation: doorback 45ms calc((5 - var(--k)) * 45ms) linear; }
 @keyframes door { from, to { opacity: 1; } }
+@keyframes doorback { from, to { opacity: 1; } }
 /* power = the left button: pressed in and lit when the game starts */
 #power { transition: transform .2s ease-out, filter .2s; transform-box: fill-box; }
 .console-wrap.on #power { transform: translateY(-5px); filter: brightness(1.5) drop-shadow(0 0 8px #ff3530); }
@@ -681,13 +683,18 @@ function stopMusic() {
   const m = music; music = null; m.stopped = true;
   if (m.src) { const t = ac.currentTime; m.gain.gain.setTargetAtTime(0, t, .08); m.src.stop(t + .5); }
 }
-function play(name) {
+function reversed(buf) {
+  const r = ac.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) r.getChannelData(c).set(buf.getChannelData(c).slice().reverse());
+  return r;
+}
+function play(name, back) {
   if (!ac) return;
-  decode(name).then(buf => { const s = ac.createBufferSource(); s.buffer = buf; s.connect(sfxBus); s.start(); });
+  decode(name).then(buf => { const s = ac.createBufferSource(); s.buffer = back ? reversed(buf) : buf; s.connect(sfxBus); s.start(); });
 }
 const sfx = {
   move: () => play("move"), select: () => play("select"), back: () => play("back"),
-  flap: () => play("flap"), insert: () => play("insert"), power: () => play("power"), boot: () => play("boot"),
+  flap: () => play("flap"), insert: () => play("insert"), pull: () => play("insert", true), shut: () => play("flap", true), power: () => play("power"), boot: () => play("boot"),
 };
 // Used by tests: decode everything and report length and level.
 window.__audioCheck = async () => {
@@ -853,12 +860,9 @@ function go(i) {
   netTellSel();
 }
 
-function launch(fromHost) {
-  if (busy || (netLocked() && fromHost !== true)) return;   // (a click passes its event here)
-  if (games[sel].add) { addGame(); return; }
-  busy = true;
-  const el = carts[sel], con = $("console");
-  sfx.select();
+// A copy of cartridge el over the console, and the way between the shelf and the slot.
+function flight(el) {
+  const con = $("console");
   const A = con.getBoundingClientRect(), r = el.getBoundingClientRect(), slot = $("slotmark").getBoundingClientRect();
   // a copy of the cartridge travels in the console's stacking context: above the back
   // layer, below the front layer, so the deck covers it as it goes in
@@ -877,6 +881,16 @@ function launch(fromHost) {
   const yHover = clearY - hs - r.top;                // waits above the door while it swings open
   const yEdge = frontY - hs - r.top;                 // bottom at the front edge: starts to vanish
   const yIn = frontY - hs * 0.79 - r.top;            // like the real thing: 79 % (the whole label) sticks out
+  return { fly, tx, s1, yHover, yEdge, yIn };
+}
+function launch(fromHost) {
+  if (fromHost === true && eject.end) eject.end();   // player 1 is already starting the next game
+  if (busy || (netLocked() && fromHost !== true)) return;   // (a click passes its event here)
+  if (games[sel].add) { addGame(); return; }
+  busy = true;
+  const el = carts[sel], con = $("console");
+  sfx.select();
+  const { fly, tx, s1, yHover, yEdge, yIn } = flight(el);
   turnTo(TURN.length, 620);                          // faces the player before the cartridge arrives (T * tHover)
   const T = 1600, tHover = .42, tOpen = .62, fEdge = tOpen + (1 - tOpen) * ((yEdge - yHover) / (yIn - yHover));
   const timing = { duration: T, fill: "forwards" };
@@ -906,14 +920,46 @@ function launch(fromHost) {
   launch.fly = fly;
 }
 function backToShelf() {
-  busy = false;
-  sfx.back();
-  const el = carts[sel];
+  if (eject.end) eject.end();
+  const was = !!launch.fly && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (launch.fly) { launch.fly.remove(); launch.fly = null; }
-  el.style.visibility = "";
-  $("console").classList.remove("on", "shake", "open", "flying"); turnTo(0, 620);
   $("flash").classList.remove("go");
-  show("shelf"); buildShelf(games[sel].id); startMusic();
+  show("shelf"); buildShelf(games[sel].id);
+  if (was) eject(); else { sfx.back(); shelved(); }
+}
+function shelved() {
+  busy = false;
+  $("console").classList.remove("on", "shake", "open", "closing", "flying"); turnTo(0, 620); startMusic();
+}
+// Back from a game: the cartridge is pulled out of the slot, the door closes, it flies to the shelf.
+function eject() {
+  busy = true;
+  const el = carts[sel], con = $("console"), { fly, tx, s1, yHover, yEdge, yIn } = flight(el);
+  el.classList.remove("bob"); con.classList.remove("shake"); con.classList.add("open");
+  const at = y => `translate(${tx}px, ${y}px) scale(${s1})`;
+  const T = 2350, PULL = 300, OUT = 850, UP = 1350, FLY = 1650;   // ms: grip, bottom leaves the slot, clear of the door, door shut
+  fly.animate([
+    { transform: at(yIn) }, { transform: at(yIn), offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
+    { transform: at(yEdge), offset: OUT / T, easing: "cubic-bezier(.35,.22,.4,1)" },
+    { transform: at(yHover), offset: UP / T }, { transform: at(yHover), offset: FLY / T, easing: "cubic-bezier(.3,0,.2,1)" },
+    { transform: "translate(0,0) scale(1)" },
+  ], { duration: T, fill: "forwards" });
+  fly.animate([
+    { clipPath: "inset(0 0 21% 0)" }, { clipPath: "inset(0 0 21% 0)", offset: PULL / T, easing: "cubic-bezier(.5,0,.8,.7)" },
+    { clipPath: "inset(0 0 0 0)", offset: OUT / T }, { clipPath: "inset(0 0 0 0)" },
+  ], { duration: T, fill: "forwards" });
+  const timers = [
+    [120, () => con.classList.remove("on")],
+    [PULL + 20, sfx.pull],                           // the insert sound backwards: its thump falls on OUT
+    [UP, () => { con.classList.add("closing"); sfx.shut(); }],
+    [FLY, () => { con.classList.remove("open", "closing"); turnTo(0, 620); }],
+    [T, () => eject.end()],
+  ].map(([ms, f]) => setTimeout(f, ms));
+  eject.t0 = performance.now();
+  eject.end = () => {
+    eject.end = null; timers.forEach(clearTimeout);
+    fly.remove(); el.style.visibility = ""; el.classList.add("bob"); shelved();
+  };
 }
 // The app calls this when the player comes back from a game.
 window.nesHubReturn = backToShelf;
@@ -1157,6 +1203,10 @@ function pollPad() {
   requestAnimationFrame(pollPad);
 }
 requestAnimationFrame(pollPad);
-addEventListener("resize", () => { if (screen === "shelf") layout(); });
+addEventListener("resize", () => {
+  if (screen === "shelf") layout();
+  // the screen may still be turning back from the game: start over in the new layout
+  if (eject.end) { const early = performance.now() - eject.t0 < 700; eject.end(); if (early) { stopMusic(); cancelAnimationFrame(turn.raf); drawTurn(TURN.length); eject(); } }
+});
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopMusic(); else if (screen === "shelf") startMusic(); });
 </script>
