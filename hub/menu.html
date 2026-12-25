@@ -288,7 +288,7 @@ body {
   #shelf .info { grid-area: info; align-content: center; flex-direction: column; }
   #shelf .namebar { flex-direction: column; }
   .tv { width: clamp(150px, 30vh, 260px); }
-  #shelf .console-wrap { grid-area: console; width: min(100%, 62vh); }
+  #shelf .console-wrap { grid-area: console; width: min(100%, 62vh); margin-bottom: 10vh; }   /* unfolded screen: not on the very edge */
   #shelf .bottom-pad { grid-area: pad; }
   .stage { --w: clamp(140px, 24vh, 240px); --cy: 56%; }
 }
@@ -307,7 +307,7 @@ body {
   #shelf .chip { font-size: 11px; padding: 4px 7px; }
   #shelf .a-btn { grid-column: 2; font-size: 14px; }
   #shelf .a-btn .disc { width: 46px; height: 46px; font-size: 19px; }
-  #shelf .console-wrap { width: min(100%, 74vh); }
+  #shelf .console-wrap { width: min(100%, 74vh); margin-bottom: 0; }
   #shelf .stage { --w: clamp(130px, 36vh, 230px); --cy: 55%; }
   #shelf .arrow { width: 44px; height: 44px; font-size: 18px; }
 }
