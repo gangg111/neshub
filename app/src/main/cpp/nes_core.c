@@ -67,6 +67,9 @@ static const struct { const char* k; const char* v; } kVars[] = {
     /* Lift the 8-sprites-per-scanline hardware limit: no flicker / vanishing sprites
      * when the screen is busy (two players + enemies). */
     {"fceumm_nospritelimit", "enabled"},
+    /* The core keeps this between games: unless said here, a game started after one that asks
+     * for 2x-VBlank inherits it (The Addams Family then flashed its hint screen). */
+    {"fceumm_overclocking", "disabled"},
 };
 
 static void core_log(enum retro_log_level level, const char* fmt, ...) {
