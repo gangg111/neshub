@@ -48,8 +48,10 @@ body {
    CrtShader.kt): soft beam-shaped scanlines, an RGB phosphor mask in slanted triads, the
    tube's darker edges and rounded corners, a faint flicker. */
 #app::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
-  /* phosphor mask: red, green, blue stripes, each row shifted (slot mask), multiplied in */
-  background: repeating-linear-gradient(70deg, #ff9090 0 .8px, #90ff90 .8px 1.6px, #9090ff 1.6px 2.4px);
+  /* phosphor mask: red, green, blue stripes, each row shifted (slot mask), multiplied in;
+     a small tile from phosphorMask(), not one gradient over the screen: phone GPUs lose
+     precision far from a gradient's start and the red stripes grew (a pink right half) */
+  background: var(--mask) 0 0 / var(--mask-size);
   mix-blend-mode: multiply; opacity: .6; }
 #app::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
   /* each line: bright beam in the middle, dark gap fading in and out (a gaussian, roughly) */
@@ -1168,7 +1170,29 @@ function pollPad() {
   requestAnimationFrame(pollPad);
 }
 requestAnimationFrame(pollPad);
+/* The CRT's phosphor mask as a seamless tile in device pixels: stripes .8 px wide, 70deg. */
+let maskDpr = 0;
+function phosphorMask() {
+  const d = devicePixelRatio || 1; if (d === maskDpr) return; maskDpr = d;
+  const p = 2.4 * d, a = 70 * Math.PI / 180, nx = 8, ny = 4, S = 6;   // nx, ny: triads per tile
+  const w = Math.round(nx * p / Math.sin(a)), h = Math.round(ny * p / Math.cos(a));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const n = [0, 0, 0];
+    for (let j = 0; j < S * S; j++) {
+      const t = nx * (x + (j % S + .5) / S) / w - ny * (y + ((j / S | 0) + .5) / S) / h;
+      n[Math.min(2, (t - Math.floor(t)) * 3 | 0)]++;
+    }
+    const o = (y * w + x) * 4; for (let k = 0; k < 3; k++) im.data[o + k] = 144 + 111 * n[k] / (S * S); im.data[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const st = document.documentElement.style;
+  st.setProperty("--mask", `url(${c.toDataURL()})`); st.setProperty("--mask-size", `${w / d}px ${h / d}px`);
+}
+phosphorMask();
 addEventListener("resize", () => {
+  phosphorMask();
   if (screen === "shelf") layout();
   if (eject.end) eject.place();
 });
