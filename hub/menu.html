@@ -70,6 +70,15 @@ body {
   70% { transform: scale(1, 1.05); filter: brightness(2); }
   100% { transform: scale(1, 1); filter: none; }
 }
+/* The boot logo is the squeezed line from the very first paint (the script that starts the
+   animation runs only after the whole page is read), then holds it for about a second. */
+#bootInner { transform: scale(1, .016); filter: brightness(6); }
+#bootInner.crt-on { animation: bootOn 1.6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes bootOn {
+  0%, 66% { transform: scale(1, .016); filter: brightness(6); }
+  82% { transform: scale(1, 1.05); filter: brightness(2); }
+  100% { transform: scale(1, 1); filter: none; }
+}
 .crt-off { animation: crtOff .45s ease-in both; }
 @keyframes crtOff { 0% { transform: scale(1,1); } 60% { transform: scale(1,.004); filter: brightness(5); } 100% { transform: scale(0,.004); opacity: 0; } }
 .boot-mark { font-family: var(--font-pixel); font-weight: 400; text-align: center; line-height: .9; letter-spacing: .04em;
@@ -325,7 +334,8 @@ body {
   #shelf .arrow { width: 44px; height: 44px; font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .crt-on, .crt-off, .cart.bob, .shake, #flash.go, .tv-in { animation: none !important; }
+  #bootInner { transform: none; filter: none; }
+  .crt-on, #bootInner.crt-on, .crt-off, .cart.bob, .shake, #flash.go, .tv-in { animation: none !important; }
   .tv { transition: none; }
   .cart { transition-duration: .01s !important; }
   .press { animation: none; }
@@ -942,10 +952,11 @@ function boot() {
   audio(); if (ac.state === "suspended") ac.resume();
   sfx.boot();
   const inner = $("bootInner");
-  inner.classList.remove("crt-on"); inner.classList.add("crt-off");
+  const line = new DOMMatrix(getComputedStyle(inner).transform).d < .1;   // tapped before it unfolded
+  inner.classList.remove("crt-on"); if (!line) inner.classList.add("crt-off");
   setTimeout(() => { show("shelf"); layout(); $("shelf").classList.add("crt-on"); setTimeout(startMusic, 600); }, 420);   // after the boot jingle
 }
-$("bootInner").classList.add("crt-on");
+requestAnimationFrame(() => requestAnimationFrame(() => { if (screen === "boot") $("bootInner").classList.add("crt-on"); }));   // timed from what is on screen
 $("boot").addEventListener("click", boot);
 $("prev").addEventListener("click", e => { if (!e.currentTarget.disabled) go(sel - 1); });
 $("next").addEventListener("click", e => { if (!e.currentTarget.disabled) go(sel + 1); });
