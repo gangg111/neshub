@@ -281,6 +281,9 @@ GbcEmu* gbc_open(const uint8_t* rom, size_t rom_size, int sample_rate,
     /* A dump whose iNES header names the wrong mirroring (the board's is fixed). */
     for (const GameOption* o = game_options; o->key; ++o)
       if (!strcmp(o->key, "nes_mirroring")) e->rom[6] = (uint8_t)((e->rom[6] & ~1) | !strcmp(o->value, "vertical"));
+    /* A save the original kept off the cartridge (Excitebike: the tape recorder). */
+    for (const GameOption* o = game_options; o->key; ++o)
+      if (!strcmp(o->key, "nes_battery") && !strcmp(o->value, "enabled")) e->rom[6] |= 2;
   }
   struct retro_game_info info = {"/game.nes", e->rom, e->rom_size, NULL};
   if (!retro_load_game(&info)) {
@@ -386,6 +389,8 @@ size_t gbc_sram_size(GbcEmu* e) {
   return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM)
              ? retro_get_memory_size(RETRO_MEMORY_SAVE_RAM) : 0;
 }
+
+uint8_t* core_battery(void) { return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM); }
 
 int gbc_sram_read(GbcEmu* e, uint8_t* dst, size_t size) {
   if (size != gbc_sram_size(e)) return 0;

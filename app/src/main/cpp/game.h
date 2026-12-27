@@ -62,6 +62,9 @@ void core_power_cycle(void);
  * Game Genie, Pro Action Replay or raw "AAAA:VV" / "AAAA?CC:VV", several joined with
  * '+'. NULL or "" = none. Call again with the full set whenever one changes. */
 void core_cheats(const char* codes);
+/* Battery RAM ($6000-$7FFF), which the app keeps on disk; NULL if there is none. A board
+ * without a battery gets one with the option {"nes_battery", "enabled"}. */
+uint8_t* core_battery(void);
 
 /* ------------------------------------------------------------------ hub --
  * A hub build links several plug-ins into one library. tools/build_native.sh compiles

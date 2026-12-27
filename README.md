@@ -17,7 +17,7 @@ deterministic, so the same buttons give the same frames on every phone;
 - **Game modules** (`app/src/main/cpp/games/*.c`): each one recognises its game by
   the CRC32 of code banks and adds fixes (slowdown removed, game bugs patched) and
   modifications (lives, invincibility, ...) shown in the in-game menu. Modules exist
-  for Chip 'n Dale Rescue Rangers, Contra, Contra Force, Double Dragon III, Duck Hunt, DuckTales 2,
+  for Chip 'n Dale Rescue Rangers, Contra, The Addams Family, Contra Force, Double Dragon III, Excitebike, TMNT, TMNT: Tournament Fighters, Duck Hunt, DuckTales 2,
   Iron Tank, Kick Master, Micro Machines, Tiny Toon Adventures 1 & 2 and Tom & Jerry.
 - **Two players over the network** — Wi-Fi (same router or hotspot) or Wi-Fi Direct.
   Player 1 creates a game in the hub, player 2 joins and its hub follows player 1's
