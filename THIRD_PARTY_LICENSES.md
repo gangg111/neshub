@@ -29,3 +29,8 @@ Bedstead Extended by Ben Harris (https://bjh21.me.uk/bedstead/), an outline vers
 Mullard SAA5050 teletext character generator, dedicated to the PUBLIC DOMAIN; embedded in
 `hub/menu.html` as a subset (woff2). The TV around that window (`NEShub` frame) was made for
 this project by its owner (generated with Gemini).
+
+## Sound: TV power switch
+
+`hub/music/crt.mp3` (also embedded in `hub/menu.html`), the click at start-up, was generated with
+[ElevenLabs](https://elevenlabs.io) (AI-generated sound), then trimmed and converted to mono MP3.
